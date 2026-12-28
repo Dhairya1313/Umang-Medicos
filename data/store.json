@@ -1,0 +1,29 @@
+{
+  "name": "Umang Medicose",
+  "tagline": "Chemist & Druggist",
+  "phone": "9997049555",
+  "gstin": "09AGLPA4806B2ZT",
+  "shopAddress": "Shaukat Ali Road, Civil Lines, Rampur, Uttar Pradesh 244901",
+  "mapsQuery": "Umang Medicose, Shaukat Ali Road, Civil Lines, Rampur 244901",
+  "licence": {
+    "nameOnLicence": "Umang Medicos",
+    "holder": "Umang Agarwal",
+    "certificateNo": "UARA352335L",
+    "firstIssued": "2002-04-19",
+    "validTo": "2027-04-16",
+    "forms": [
+      { "form": "Form 20", "number": "UP22200000933", "covers": "Medicines other than Schedule C, C(1) and X" },
+      { "form": "Form 21", "number": "UP22210000934", "covers": "Medicines in Schedule C and C(1), other than Schedule X" }
+    ]
+  },
+  "pharmacist": {
+    "name": "Umang Agarwal",
+    "qualification": "D.Pharma",
+    "registrationNo": "143827",
+    "photo": "/pharmacist.jpg"
+  },
+  "stockUpdatedOn": "2026-12-28",
+  "notice": "This is a short first list. Our full medicine list is coming soon.",
+  "showPurchasePrice": false,
+  "siteUrl": ""
+}
