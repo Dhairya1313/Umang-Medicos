@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildList, toExpiry, toNumber, toStock, toForm, toSchedule } from '../scripts/clean.mjs';
+import { buildList, readDetails, toExpiry, toNumber, toStock, toForm, toSchedule } from '../scripts/clean.mjs';
 
 const H = ['Medicine Name', 'Company', 'Batch No.', 'Expiry', 'MRP', 'Selling Price', 'Purchase Price', 'Stock'];
 const run = (rows, opts = {}) => buildList([H, ...rows], { today: '2026-12-28', ...opts });
@@ -15,7 +15,7 @@ test('publishes a good row without its purchase price', () => {
 });
 test('holds back the mistakes seen on the reference sites', () => {
   const { medicines, held } = run([
-    ['Superspas Drops', 'X', 'B', '09-2026', 50, 45, 1, 5],
+    ['Superspas Drops', 'X', 'B', '09-2026', 50, 45, 30, 5],
     ['Cefolac 100', 'X', 'B', '05-2028', 77, 773, 1, 5],
     ['Omnacortil Susp', 'X', 'B', '05-2028', 31.39, 31.99, 1, 5],
     ['Ultra D3 Drop', '', '', '', '', '', '', ''],
@@ -25,7 +25,7 @@ test('holds back the mistakes seen on the reference sites', () => {
   assert.deepEqual(held.map((h) => h.line), [2, 3, 4, 5]);
 });
 test('publishes but flags a missing expiry and near expiry', () => {
-  const { medicines, check } = run([['Dom Syp', 'X', 'B', '', 50, 45, 1, 5], ['Dhup Drop', 'X', 'B', '03-2027', 50, 45, 1, 5], ['Near Tab', 'X', 'B', '02-2027', 50, 45, 1, 5]]);
+  const { medicines, check } = run([['Dom Syp', 'X', 'B', '', 50, 45, 30, 5], ['Dhup Drop', 'X', 'B', '03-2027', 50, 45, 30, 5], ['Near Tab', 'X', 'B', '02-2027', 50, 45, 30, 5]]);
   assert.equal(medicines.length, 3);
   assert.ok(check.some((c) => c.name === 'Dom Syp' && c.why === 'No expiry date'));
   assert.ok(check.some((c) => c.name === 'Near Tab' && c.why.startsWith('Expires soon')));
@@ -41,6 +41,23 @@ test('marks a price that is only the MRP', () => {
   const r = [...ok]; r[5] = '';
   assert.equal(run([r]).medicines[0].batches[0].mrpOnly, true);
   assert.equal(run([ok]).medicines[0].batches[0].mrpOnly, false);
+});
+test('fills details by sheet name and honours a hold', () => {
+  const details = readDetails("Sheet name,Shown as,Salt,Category,Form,Pack,Prescription,Hold back\nTAB ZERRODOL SP,Zerodol SP,Aceclofenac,Pain and fever,Tablet,,H,\nOLD TAB,Old,,,,,,Check strength");
+  const list = buildList([['PRODUCT', 'PTR', 'MRP', 'QUANTITY'], ['TAB  ZERRODOL SP ', 132, 174.5, 13], ['OLD TAB', 2, 3, 3], ['NEW TAB', 2, 3, 3]], { today: '2026-12-28', details });
+  const z = list.medicines.find((m) => m.name === 'Zerodol SP');
+  assert.equal(z.generic, 'Aceclofenac'); assert.equal(z.rx, 'rx'); assert.equal(z.batches[0].qty, 13);
+  assert.deepEqual(list.held.map((h) => h.why), ['Check strength']);
+  assert.ok(list.check.some((c) => c.name === 'NEW TAB' && c.why.startsWith('Not in')));
+});
+test('holds prices that cannot be right against the purchase price', () => {
+  const low = [...ok]; low[4] = 53; low[5] = ''; low[6] = 70; const typo = [...ok]; typo[4] = 4112; typo[5] = ''; typo[6] = 314;
+  assert.equal(run([low, typo]).held.length, 2);
+});
+test('keeps PTR out of the public list and sells at MRP', () => {
+  const { medicines } = buildList([['PRODUCT', 'PTR', 'MRP'], ['A TAB', 77.31, 100]], { today: '2026-12-28' });
+  assert.equal(medicines[0].batches[0].price, 100);
+  assert.ok(!JSON.stringify(medicines).includes('77.31'));
 });
 test('flags one maker spelled two ways', () => {
   const o = [...ok]; o[0] = 'Other Tab'; o[1] = 'Manikind'; const p = [...ok]; p[1] = 'Mankind';

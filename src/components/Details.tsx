@@ -28,11 +28,12 @@ export default function Details({ m, onClose, onOpen, compared, onCompare }: {
             <output>{n} {n === 1 ? 'pack' : 'packs'}</output>
             <button onClick={() => setN(Math.min(20, n + 1))} disabled={n === 20} aria-label="One pack more">+</button>
           </div>
-          <p aria-live="polite">{n === 1 ? (m.now.mrpOnly ? 'Maximum retail price for one pack, including taxes' : 'Price for one pack') : <>{n} packs {m.now.mrpOnly ? 'at MRP come to' : 'cost'} <b>{inr(m.now.price * n)}</b></>}</p>
+          <p aria-live="polite">{n === 1 ? (m.now.mrpOnly ? 'Price for one pack. We sell at MRP, which includes all taxes.' : 'Price for one pack') : <>{n} packs {m.now.mrpOnly ? 'at MRP come to' : 'cost'} <b>{inr(m.now.price * n)}</b></>}</p>
         </div>
         <dl className="facts">{facts.filter(([, v]) => v && v !== 'Other').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        {m.rx === 'unknown' && <p className="note rx-ask">Ask the pharmacist whether this needs a prescription.</p>}
         <h3>Batch and expiry</h3>
-        {m.batches.every((b) => !b.batch && !b.expiry && b.status === 'ask') ? <p className="note">Batch, expiry and stock are not listed yet. Call the store to check before you visit.</p> : <div className="scroll"><table>
+        {m.batches.every((b) => !b.batch && !b.expiry) ? <p className="note">Batch and expiry are not listed yet. Please ask the pharmacist and check the pack before you buy.</p> : <div className="scroll"><table>
           <thead><tr><th>Batch</th><th>Use before end of</th><th>MRP</th><th>Price</th>{store.showPurchasePrice && <th>Purchase price</th>}<th>Stock</th></tr></thead>
           <tbody>{m.batches.map((b, i) => (
             <tr key={i}><td>{b.batch || 'Ask at the store'}</td><td>{month(b.expiry)}</td><td>{b.mrp ? inr(b.mrp) : 'Not listed'}</td><td>{b.mrpOnly ? 'Ask at the store' : inr(b.price)}</td>

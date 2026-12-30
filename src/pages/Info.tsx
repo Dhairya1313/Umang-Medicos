@@ -71,16 +71,25 @@ export function Poster() {
     <div className="poster-page">
       <div className="no-print wrap"><p>Print this on A4 and place it at the billing counter. The code opens <b>{url}</b>, so print it only from the final web address.</p><button className="btn" onClick={() => print()}>Print poster</button></div>
       <article className="poster">
-        <header><Logo /><div><b>{store.name}</b><span>{store.tagline}</span></div></header>
-        <h1>Scan to check medicine prices</h1>
+        <span className="corner" aria-hidden="true" />
+        <header><Logo /><h1>{store.name}</h1><p>{store.tagline}</p></header>
+        <p className="where"><Icon name="pin" />{store.shopAddress}</p>
+        <p className="scan">Scan to check medicine prices <i /> <span lang="hi">जानकारी के लिए स्कैन करें</span></p>
         <div className="qr" role="img" aria-label={`QR code for ${url}`} dangerouslySetInnerHTML={{ __html: svg }} />
-        <p className="url">{url.replace(/^https?:\/\//, '')}</p>
-        <dl>
-          {store.licence.forms.map((f) => <div key={f.form}><dt>Drug licence, {f.form}</dt><dd>{f.number}</dd></div>)}
-          <div><dt>Pharmacist</dt><dd>{store.pharmacist.name}, Reg. No. {store.pharmacist.registrationNo}</dd></div>
-          <div><dt>Phone</dt><dd>{phoneText}</dd></div>
-        </dl>
-        <footer>{store.shopAddress}</footer>
+        <div className="how">
+          <p>Point any phone camera to scan <i /> <span lang="hi">किसी भी फ़ोन कैमरे से स्कैन करें</span></p>
+          <p>Or visit <i /> <span lang="hi">या वेबसाइट पर जाएँ</span></p>
+          <p className="url">{url.replace(/^https?:\/\//, '')}</p>
+        </div>
+        <section>
+          <h2>Store and licence details</h2>
+          <dl>
+            <div><dt>Drug licence numbers</dt><dd>{store.licence.forms.map((f) => <span key={f.form}>{f.number}</span>)}</dd></div>
+            <div><dt>Pharmacist</dt><dd><span>{store.pharmacist.name}, {store.pharmacist.qualification}</span><span>Reg. No. {store.pharmacist.registrationNo}</span></dd></div>
+            <div><dt>GSTIN</dt><dd>{store.gstin}</dd></div>
+            <div><dt>Phone</dt><dd>+91 {phoneText}</dd></div>
+          </dl>
+        </section>
       </article>
     </div>
   );

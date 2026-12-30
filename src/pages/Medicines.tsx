@@ -68,11 +68,12 @@ export default function Medicines() {
       <div className="cols">
         <Filters count={active.length}>
           {has.stock && <label className="tick"><input type="checkbox" checked={!!get('stock')} onChange={(e) => set('stock', e.target.checked ? '1' : '')} />In stock only</label>}
-          <label className="tick"><input type="checkbox" checked={!!get('otc')} onChange={(e) => set('otc', e.target.checked ? '1' : '')} />No prescription needed</label>
+          {has.otc && <label className="tick"><input type="checkbox" checked={!!get('otc')} onChange={(e) => set('otc', e.target.checked ? '1' : '')} />No prescription needed</label>}
           <label className="range">Up to <b>{inr(max)}</b><input type="range" min={10} max={top} step={10} value={max} onChange={(e) => set('max', +e.target.value >= top ? '' : e.target.value)} /></label>
           {FACETS.map(([k, label, pick]) => {
             const all = tally(medicines, pick);
-            if (all.length < 2) return null;
+            // A filter that covers only a few medicines would hide the rest without saying so.
+            if (all.length < 2 || all.reduce((n, [, c]) => n + c, 0) < medicines.length / 2) return null;
             const counts = new Map(tally(found.filter((m) => passes(m, k)), pick));
             return <fieldset key={k}><legend>{label}</legend><div className="opts">{all.map(([v]) => (
               <label className="tick" key={v}><input type="checkbox" checked={list(k).includes(v)} onChange={() => toggle(k, v)} />{v}<small>{counts.get(v) ?? 0}</small></label>

@@ -21,7 +21,7 @@ export const Icon = ({ name }: { name: keyof typeof paths | string }) => (
 
 export const Logo = () => (
   <svg className="logo" viewBox="0 0 64 64" fill="none" strokeWidth="15" aria-hidden="true">
-    <path d="M13.500 8v25A18.500 18.500 0 0 0 32 51.500" stroke="var(--green)" />
+    <path d="M13.500 8v25A18.500 18.500 0 0 0 32 51.500h.4" stroke="var(--green)" />
     <path d="M50.500 8v25A18.500 18.500 0 0 1 32 51.500" stroke="var(--blue)" />
     <path d="M32 9v18M23 18h18" stroke="var(--green)" strokeWidth="6" />
   </svg>
@@ -37,6 +37,8 @@ export function FormArt({ form }: { form: string }) {
     Injection: <g transform="rotate(45 48 48)"><path className="a-line" d="M48 4v18M38 78h20M48 78v12M40 90h16" /><rect className="a-soft" x="37" y="22" width="22" height="54" rx="4" /><path className="a-main" d="M37 46h22v26a4 4 0 0 1-4 4H41a4 4 0 0 1-4-4z" /></g>,
     'Cream or gel': <g transform="rotate(20 48 48)"><path className="a-soft" d="M30 14h36l-5 56H35z" /><path className="a-main" d="M33 32h30l-2 22H35z" /><rect className="a-blue" x="38" y="70" width="20" height="14" rx="3" /></g>,
     Sachet: <><path className="a-soft" d="M22 14h52v68H22z" /><path className="a-main" d="M22 34h52v28H22z" /><path className="a-line" d="M22 22h52M22 74h52" /></>,
+    Spray: <><path className="a-blue" d="M38 14h20v14H38z" /><path className="a-line" d="M66 14l10-4M66 21h11M66 28l10 4" /><rect className="a-soft" x="32" y="30" width="32" height="54" rx="6" /><path className="a-main" d="M32 46h32v22H32z" /></>,
+    Powder: <><path className="a-blue" d="M36 12h24v12H36z" /><path className="a-soft" d="M32 26h32l4 58H28z" /><path className="a-main" d="M31 44h34l2 24H29z" /></>,
     Inhaler: <><path className="a-blue" d="M36 10h22v26H36z" /><path className="a-main" d="M32 34h30v30l18 6v14H42a10 10 0 0 1-10-10z" /></>,
   };
   return <svg className="art" viewBox="0 0 96 96" aria-hidden="true">{art[form] ?? <><rect className="a-soft" x="18" y="22" width="60" height="54" rx="5" /><path className="a-main" d="M43 34h10v10h10v10H53v10H43V54H33V44h10z" /></>}</svg>;

@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import ExcelJS from 'exceljs';
-import { buildList } from './clean.mjs';
+import { buildList, readDetails } from './clean.mjs';
 
 const store = JSON.parse(readFileSync('data/store.json', 'utf8'));
 const book = new ExcelJS.Workbook();
@@ -24,7 +24,7 @@ for (let r = 1; r <= sheet.rowCount; r++) {
 }
 
 const today = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10); // India date
-const { medicines, held, check } = buildList(rows, { today, showPurchasePrice: store.showPurchasePrice });
+const { medicines, held, check } = buildList(rows, { today, showPurchasePrice: store.showPurchasePrice, details: readDetails(readFileSync('data/medicine-details.csv', 'utf8')) });
 if (!medicines.length) throw new Error('No medicines could be published from data/medicines.xlsx.');
 
 mkdirSync('src/generated', { recursive: true });

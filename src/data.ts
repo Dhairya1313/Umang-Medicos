@@ -28,6 +28,7 @@ export const medicines: Medicine[] = (raw as unknown as Omit<Medicine, 'now' | '
 
 /** What the current list actually contains, so the pages never promise details it lacks. */
 export const has = {
+  otc: medicines.some((m) => m.rx === 'otc'),
   stock: medicines.some((m) => m.status !== 'ask'),
   expiry: medicines.some((m) => m.now.expiry),
   selling: medicines.some((m) => !m.now.mrpOnly),

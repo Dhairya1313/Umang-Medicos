@@ -22,8 +22,8 @@
     "registrationNo": "143827",
     "photo": "/pharmacist.jpg"
   },
-  "stockUpdatedOn": "2026-12-28",
-  "notice": "This is a short first list. Our full medicine list is coming soon.",
+  "stockUpdatedOn": "2026-12-31",
+  "notice": "",
   "showPurchasePrice": false,
-  "siteUrl": ""
+  "siteUrl": "https://umang-medicos-murex.vercel.app"
 }

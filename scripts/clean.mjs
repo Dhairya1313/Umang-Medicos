@@ -18,6 +18,14 @@ const ALIASES = {
 };
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+/** Reads data/medicine-details.csv: the tidy name, salt and category for each name used in the sheet. */
+export function readDetails(csv) {
+  return new Map(csv.trim().split(/\r?\n/).slice(1).map((line) => {
+    const [sheet, name, generic, category, form, pack, schedule, hold] = line.split(',').map((c) => c.trim());
+    return [norm(sheet), { name, generic, category, form, pack, schedule, hold }];
+  }));
+}
+
 const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
 
 /** Find the header row and map each known field to a column index. */
@@ -75,6 +83,7 @@ export function toExpiry(v) {
 }
 
 const FORMS = [
+  ['Suppository', /\b(suppository|suppositories|pessary|pessaries)\b/], ['Spray', /\bspray\b/], ['Powder', /\bdusting powder\b/],
   ['Drops', /\bdrops?\b/], ['Injection', /\b(inj|injection|vial|ampoule|amp)\b/], ['Inhaler', /\b(inhaler|rotacaps?|respules?)\b/],
   ['Syrup', /\b(syp|syr|syrup|susp|suspension|liquid|solution|tonic)\b/], ['Capsule', /\b(cap|caps|capsules?)\b/],
   ['Cream or gel', /\b(cream|gel|oint|ointment|lotion)\b/], ['Sachet', /\b(sachets?|powder|granules|ors)\b/],
@@ -84,7 +93,7 @@ export function toForm(...sources) {
   for (const s of sources) {
     const n = norm(s);
     if (!n) continue;
-    const hit = FORMS.find(([label, re]) => re.test(n) || norm(label) === n);
+    const hit = FORMS.find(([label]) => norm(label) === n) ?? FORMS.find(([, re]) => re.test(n));
     if (hit) return hit[0];
   }
   return 'Other';
@@ -114,18 +123,21 @@ export function toStock(v) {
 
 const slug = (s) => norm(s).replace(/ /g, '-').slice(0, 80);
 
-export function buildList(rows, { today, showPurchasePrice = false }) {
+export function buildList(rows, { today, showPurchasePrice = false, details = new Map() }) {
   const { index, cols } = readHeader(rows);
   const held = [], check = [];
   const groups = new Map(), makers = new Map(), seen = new Set();
   const soon = new Date(Date.parse(today) + 90 * 864e5).toISOString().slice(0, 10);
 
   rows.slice(index + 1).forEach((row, i) => {
-    const at = (f) => (cols[f] === undefined ? undefined : row[cols[f]]);
+    const raw = (f) => (cols[f] === undefined ? undefined : row[cols[f]]);
+    const known = details.get(norm(raw('name')));
+    const at = (f) => (text(raw(f)) && f !== 'name' ? raw(f) : known?.[f] || raw(f));
     if (row.every((c) => text(c) === '')) return;
     const line = index + i + 2;
     const name = text(at('name'));
     const hold = (why) => held.push({ line, name: name || '(no name)', why });
+    if (known?.hold) return hold(known.hold);
     const note = (why) => check.push({ line, name, why });
 
     if (!name) return hold('No medicine name');
@@ -134,6 +146,11 @@ export function buildList(rows, { today, showPurchasePrice = false }) {
     if (mrp === undefined && sell === undefined) return hold('No price or MRP');
     if ((mrp ?? 1) <= 0 || (sell ?? 1) <= 0) return hold('Price or MRP is zero or negative');
     if (mrp !== undefined && sell !== undefined && sell > mrp) return hold(`Selling price ₹${sell} is above MRP ₹${mrp}`);
+    if (purchase > mrp) return hold(`Purchase price ₹${purchase} is above MRP ₹${mrp}`);
+    if (purchase > 0 && mrp / purchase > 5) return hold(`MRP ₹${mrp} is more than five times the purchase price, so it may be a typing mistake`);
+    if (details.size && !known) note('Not in medicine-details.csv, so it has no salt or category');
+    if (mrp / sell > 5) return hold(`MRP ₹${mrp} is more than five times the selling price ₹${sell}, so one may be a typing mistake`);
+    if (mrp !== undefined && sell <= mrp / 2) note(`Selling price ₹${sell} is half the MRP ₹${mrp} or less`);
     if (mrp === undefined) note('No MRP, so the price could not be checked against it');
 
     const expiry = toExpiry(at('expiry'));

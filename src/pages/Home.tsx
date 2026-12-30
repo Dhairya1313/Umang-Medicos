@@ -37,9 +37,11 @@ export default function Home() {
           <h1>Know the price before you reach the counter.</h1>
           <p>Look up medicines at {store.name}. {has.selling && has.expiry && has.stock
             ? 'You will see our price, the MRP, the expiry and whether it is in stock.'
-            : 'Search by brand or salt name to see the MRP, then call us to confirm stock.'}</p>
+            : has.selling && has.stock ? 'Search by brand or salt name to see our price, the MRP and stock before you visit.'
+              : has.stock ? 'Search by brand or salt name to see the MRP and stock before you visit.'
+              : 'Search by brand or salt name to see the MRP, then call us to confirm stock.'}</p>
           <SearchBox />
-          <p className="fresh">{medicines.length} medicines listed. Updated {day(store.stockUpdatedOn)}.</p>
+          <p className="fresh"><Link to="/medicines">See all {medicines.length} medicines</Link>. Updated {day(store.stockUpdatedOn)}.</p>
         </div>
         <Blister />
       </div>
